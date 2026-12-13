@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#142B47" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="جرام" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <title>جرام | Gram Market - سوق البيع والشراء في مصر</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Cairo & Inter Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            en: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: '#142B47',
+            gold: '#D4A359',
+            terracotta: '#C86D4B',
+            softbg: '#F8F9FA',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F9FA;
+      color: #142B47;
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-softbg text-navy min-h-screen flex flex-col selection:bg-gold/30 selection:text-navy">
+
+  <!-- Toast Notification Banner (No alert() used anywhere) -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden max-w-md w-[92%] transition-all duration-300">
+    <div id="toastInner" class="bg-navy text-white px-4 py-3 rounded-2xl shadow-xl border border-gold/40 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold">
+      <span id="toastMessage">تمت العملية بنجاح</span>
+      <button id="toastCloseBtn" type="button" class="text-gold hover:text-white font-extrabold px-1 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <!-- Brand Logo (Shopping Bag + Balance Scale in Navy, Gold, Terracotta) -->
+      <a href="#top" id="brandHomeLink" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-softbg border border-slate-200 flex items-center justify-center shadow-2xs group-hover:border-gold transition">
+          <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار جرام">
+            <!-- Bag handle -->
+            <path d="M22 22V17C22 11.4772 26.4772 7 32 7C37.5228 7 42 11.4772 42 17V22" stroke="#142B47" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Shopping bag body -->
+            <path d="M14 22H46L42.5 52C42.2 54.6 40 56.5 37.4 56.5H20.6C18 56.5 15.8 54.6 15.5 52L14 22Z" fill="#FFFFFF" stroke="#142B47" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Eyelets in warm gold -->
+            <circle cx="22.5" cy="28" r="2.2" fill="#D4A359"/>
+            <circle cx="37.5" cy="28" r="2.2" fill="#D4A359"/>
+            <!-- Balance scale beam & pan in gold and terracotta -->
+            <path d="M44 22H52" stroke="#142B47" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M48 22L43.5 34M48 22L52.5 34" stroke="#D4A359" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M42.5 34H53.5C52.9 37.8 50.7 40 48 40C45.3 40 43.1 37.8 42.5 34Z" fill="#C86D4B" stroke="#142B47" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="flex flex-col leading-tight">
+          <span class="text-lg sm:text-xl font-black text-navy tracking-tight">جرام</span>
+          <span class="text-[11px] font-bold text-terracotta font-en tracking-wide" dir="ltr">Gram Market</span>
+        </div>
+      </a>
+
+      <!-- Center Navigation Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-2xl text-sm font-bold">
+        <button type="button" data-nav-view="marketplace" class="nav-tab-btn px-4 py-2 rounded-xl bg-white text-navy shadow-2xs transition cursor-pointer">
+          السوق
+        </button>
+        <button type="button" data-nav-view="favorites" class="nav-tab-btn px-4 py-2 rounded-xl text-slate-600 hover:text-navy transition flex items-center gap-1.5 cursor-pointer">
+          <span>المفضلة</span>
+          <span id="desktopFavBadge" class="bg-terracotta/15 text-terracotta text-xs px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+        </button>
+        <button type="button" data-nav-view="account" class="nav-tab-btn px-4 py-2 rounded-xl text-slate-600 hover:text-navy transition cursor-pointer">
+          حسابي
+        </button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap justify-end">
+        <button id="openInstallModalBtn" type="button" class="inline-flex items-center gap-1.5 bg-gold/20 hover:bg-gold/30 text-navy border border-gold/60 font-extrabold text-xs sm:text-sm px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl transition cursor-pointer" title="تحميل الأبلكيشن على الموبايل">
+          <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/>
+          </svg>
+          <span class="hidden sm:inline">تحميل الأبلكيشن</span>
+          <span class="sm:hidden">تطبيق</span>
+        </button>
+
+        <button id="openCartBtn" type="button" class="relative inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-navy font-extrabold text-xs sm:text-sm px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl transition cursor-pointer" aria-label="سلة المشتريات">
+          <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/>
+          </svg>
+          <span class="hidden sm:inline">السلة</span>
+          <span id="cartCountBadge" class="bg-terracotta text-white text-[11px] font-black px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+
+        <button id="openSellModalBtn" type="button" class="inline-flex items-center gap-1.5 bg-terracotta hover:bg-[#b55e3e] text-white font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+          <span>+</span>
+          <span>أضف إعلان</span>
+        </button>
+
+        <button id="headerAuthBtn" type="button" class="inline-flex items-center gap-1.5 bg-navy hover:bg-[#1d3d63] text-white font-bold text-xs sm:text-sm px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl transition cursor-pointer">
+          <span id="headerAuthLabel">دخول</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Strip -->
+    <div class="flex md:hidden border-t border-slate-100 bg-white px-2 py-1.5 justify-around text-xs font-extrabold">
+      <button type="button" data-nav-view="marketplace" class="nav-tab-btn flex-1 py-1.5 rounded-lg bg-navy/10 text-navy cursor-pointer">السوق</button>
+      <button type="button" data-nav-view="favorites" class="nav-tab-btn flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">
+        المفضلة (<span id="mobileFavBadge">0</span>)
+      </button>
+      <button type="button" data-nav-view="account" class="nav-tab-btn flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">حسابي</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1">
+
+    <!-- 1. HERO SECTION with dark-tinted overlay over vibrant yellow-canopy market background photo -->
+    <section class="relative w-full min-h-[340px] sm:min-h-[410px] flex items-center justify-center overflow-hidden border-b border-slate-200">
+      <img
+        src="India_Oothy_market_yellow_.jpg"
+        alt="سوق جرام"
+        onerror="this.src='https://placehold.co/1400x500/142B47/D4A359?text=GRAM+MARKET+PLACE'"
+        class="absolute inset-0 w-full h-full object-cover object-center"
+      />
+      <!-- Clean dark-tinted overlay -->
+      <div class="absolute inset-0 bg-gradient-to-b from-navy/75 via-navy/65 to-navy/80"></div>
+
+      <div class="relative z-10 max-w-4xl mx-auto px-4 py-12 text-center flex flex-col items-center gap-5">
+        <span class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-gold/50 text-gold text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full">
+          <span>جرام</span>
+          <span>•</span>
+          <span>بيع وشراء في مصر بالجنيه المصري</span>
+        </span>
+
+        <!-- Centered English title "market place" (dir="ltr") -->
+        <h1 dir="ltr" class="font-en text-4xl sm:text-6xl md:text-7xl font-black text-white tracking-tight drop-shadow-md lowercase">
+          market place
+        </h1>
+
+        <p class="text-slate-100 text-xs sm:text-base max-w-xl font-semibold leading-relaxed">
+          تصفّح إعلانات متنوعة في القاهرة والجيزة والإسكندرية والإسماعيلية والمحافظات، أو اعرض منتجك للبيع وتابع طلباتك ومفضلتك بسهولة.
+        </p>
+
+        <!-- Quick Actions -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <a href="#listingsSection" class="bg-white hover:bg-slate-100 text-navy font-extrabold px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm shadow-md transition">
+            تصفّح الإعلانات
+          </a>
+          <button id="heroSellBtn" type="button" class="bg-gold hover:bg-[#c59449] text-navy font-extrabold px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm shadow-md transition cursor-pointer">
+            اعرض منتجك للبيع
+          </button>
+          <button id="heroInstallBtn" type="button" class="bg-terracotta hover:bg-[#b55e3e] text-white font-extrabold px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm shadow-md transition cursor-pointer">
+            تحميل التطبيق على الموبايل
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PWA Hosting & Mobile App Quick Info Bar -->
+    <section class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 -mt-6 relative z-20 mb-6">
+      <div class="bg-white border border-slate-200/90 rounded-2xl shadow-md p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3 text-xs sm:text-sm text-slate-700">
+          <span class="w-9 h-9 rounded-xl bg-navy text-gold flex items-center justify-center font-black shrink-0">PWA</span>
+          <div>
+            <span class="font-extrabold text-navy">ثبّت «جرام» كأيقونة تطبيق على موبايلك:</span>
+            <span>يعمل عبر المتصفح بـ Manifest وService Worker — وللتثبيت التلقائي الكامل شغّله عبر رابط <strong class="font-en text-navy" dir="ltr">https://</strong> أو خادم محلي <strong class="font-en text-navy" dir="ltr">localhost</strong>.</span>
+          </div>
+        </div>
+        <button id="barInstallGuideBtn" type="button" class="shrink-0 bg-softbg hover:bg-slate-100 border border-slate-300 text-navy font-extrabold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer">
+          خطوات التثبيت
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: MARKETPLACE -->
+    <section id="marketplaceView" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-14 space-y-6">
+      <!-- Search & Filter Box -->
+      <div id="listingsSection" class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-4 sm:p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- Search input -->
+          <div class="md:col-span-5 relative">
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="ابحث عن منتج، هاتف، أثاث، ذهب، إكسسوارات..."
+              class="w-full bg-softbg border border-slate-200 focus:border-navy focus:bg-white rounded-2xl px-4 py-3 text-sm font-semibold text-navy outline-none transition"
+            />
+          </div>
+
+          <!-- Governorates / Cities -->
+          <div class="md:col-span-4">
+            <select id="cityFilterSelect" class="w-full bg-softbg border border-slate-200 focus:border-navy focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-navy outline-none transition cursor-pointer">
+              <option value="ALL">كل المحافظات والمدن</option>
+              <option value="القاهرة">القاهرة</option>
+              <option value="الجيزة">الجيزة</option>
+              <option value="الإسكندرية">الإسكندرية</option>
+              <option value="الإسماعيلية">الإسماعيلية</option>
+              <option value="الدقهلية">الدقهلية (المنصورة)</option>
+              <option value="الشرقية">الشرقية (الزقازيق)</option>
+              <option value="الغربية">الغربية (طنطا)</option>
+              <option value="بورسعيد">بورسعيد</option>
+              <option value="السويس">السويس</option>
+              <option value="أسوان">أسوان</option>
+            </select>
+          </div>
+
+          <!-- Sort Selector -->
+          <div class="md:col-span-3">
+            <select id="sortSelect" class="w-full bg-softbg border border-slate-200 focus:border-navy focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-navy outline-none transition cursor-pointer">
+              <option value="newest">الأحدث أولاً</option>
+              <option value="priceAsc">السعر: من الأقل للأعلى</option>
+              <option value="priceDesc">السعر: من الأعلى للأقل</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" data-category="ALL" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-navy text-white transition cursor-pointer">
+            الكل
+          </button>
+          <button type="button" data-category="إلكترونيات وموبايلات" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-navy transition cursor-pointer">
+            إلكترونيات وموبايلات
+          </button>
+          <button type="button" data-category="أثاث ومنزل" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-navy transition cursor-pointer">
+            أثاث ومنزل
+          </button>
+          <button type="button" data-category="ذهب ومجوهرات" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-navy transition cursor-pointer">
+            ذهب ومجوهرات
+          </button>
+          <button type="button" data-category="أزياء وموضة" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-navy transition cursor-pointer">
+            أزياء وموضة
+          </button>
+          <button type="button" data-category="مستلزمات يومية" class="cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-navy transition cursor-pointer">
+            مستلزمات يومية
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Count & Reset -->
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="text-sm font-bold text-slate-600">
+          عدد الإعلانات المعروضة: <span id="resultsCountSpan" class="text-navy font-black">0</span>
+        </div>
+        <button id="resetFiltersBtn" type="button" class="text-xs sm:text-sm font-extrabold text-terracotta hover:underline cursor-pointer">
+          إعادة ضبط الفلاتر
+        </button>
+      </div>
+
+      <!-- Listings Grid -->
+      <div id="listingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyListingsBox" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
+        <div class="text-3xl">🛍️</div>
+        <h3 class="text-lg font-extrabold text-navy">لا توجد إعلانات مطابقة لبحثك حالياً</h3>
+        <p class="text-sm text-slate-500">جرّب تغيير كلمة البحث أو المحافظة أو التصنيف، أو كن أول من يضيف إعلاناً.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: FAVORITES -->
+    <section id="favoritesView" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-14 space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-navy">قائمة المفضلة</h2>
+          <p class="text-xs sm:text-sm text-slate-500">المنتجات التي قمت بحفظها للرجوع إليها أو إضافتها للسلة</p>
+        </div>
+        <button type="button" data-nav-view="marketplace" class="bg-navy text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
+          العودة للسوق
+        </button>
+      </div>
+
+      <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+
+      <div id="emptyFavoritesBox" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
+        <div class="text-3xl">🤍</div>
+        <h3 class="text-lg font-extrabold text-navy">قائمة المفضلة فارغة</h3>
+        <p class="text-sm text-slate-500">اضغط على أيقونة القلب في أي إعلان لحفظه هنا.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACCOUNT ("حسابي") -->
+    <section id="accountView" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-14 space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 bg-gold/20 text-navy text-xs font-extrabold px-3 py-1 rounded-full">
+            <span>حسابي على جرام</span>
+          </div>
+          <h2 id="accountDisplayName" class="text-xl sm:text-2xl font-black text-navy">زائر</h2>
+          <p id="accountUserSub" class="text-xs sm:text-sm text-slate-500">قم بتسجيل الدخول لإدارة إعلاناتك ومتابعة طلباتك ومزامنتها.</p>
+          <p id="accountUserIdText" class="text-[11px] text-slate-400 font-en break-all" dir="ltr"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="accountSellBtn" type="button" class="bg-terracotta hover:bg-[#b55e3e] text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer">
+            + إضافة إعلان جديد
+          </button>
+          <button id="accountAuthActionBtn" type="button" class="bg-navy hover:bg-[#1d3d63] text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer">
+            تسجيل الدخول
+          </button>
+        </div>
+      </div>
+
+      <!-- My Ads -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-black text-navy px-1">إعلاناتي (<span id="myAdsCount">0</span>)</h3>
+        <div id="myAdsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="emptyMyAdsBox" class="hidden bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+          لم تقم بإضافة أي إعلانات بعد. اضغط على «إضافة إعلان جديد» لعرض منتجك.
+        </div>
+      </div>
+
+      <!-- My Orders -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-black text-navy px-1">طلباتي السابقة (<span id="myOrdersCount">0</span>)</h3>
+        <div id="myOrdersList" class="space-y-3"></div>
+        <div id="emptyMyOrdersBox" class="hidden bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+          لا توجد طلبات مسجلة حتى الآن.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-navy text-white border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-gold text-navy font-black flex items-center justify-center">ج</span>
+        <div>
+          <div class="font-extrabold">جرام — <span class="font-en text-gold" dir="ltr">Gram Market</span></div>
+          <div class="text-slate-300 text-xs">منصة بيع وشراء محلية في مصر بالجنيه المصري (EGP)</div>
+        </div>
+      </div>
+      <div class="text-slate-300 text-center sm:text-left">
+        للتثبيت كتطبيق على الهاتف: افتح الرابط عبر <strong class="text-white font-en" dir="ltr">https://</strong> أو <strong class="text-white font-en" dir="ltr">localhost</strong> ثم اختر «إضافة إلى الشاشة الرئيسية».
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: Mobile App Install Guide & PWA Prompt                        -->
+  <!-- ===================================================================== -->
+  <div id="installAppModal" class="fixed inset-0 z-50 hidden bg-navy/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-navy text-gold flex items-center justify-center font-black text-lg">ج</span>
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-navy">تحميل تطبيق جرام على الموبايل</h3>
+            <p class="text-xs text-slate-500">ثبّته على الشاشة الرئيسية وافتحه كأيقونة تطبيق</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="installAppModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="pwaStatusBanner" class="bg-softbg border border-slate-200 rounded-2xl p-3.5 text-xs sm:text-sm text-navy font-semibold leading-relaxed">
+        جاهز للتثبيت المباشر على هاتفك الذكي عبر المتصفح دون الحاجة لمتجر خارجي.
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-950 leading-relaxed">
+        <strong>ملاحظة الاستضافة:</strong> يعمل التثبيت التلقائي وخدمة <span class="font-en font-bold" dir="ltr">Service Worker</span> عند تشغيل التطبيق على رابط <span class="font-en font-bold" dir="ltr">https://</span> أو <span class="font-en font-bold" dir="ltr">localhost</span> (مثل GitHub Pages أو Netlify أو Vercel). أما فتح الملف مباشرة من الذاكرة <span class="font-en font-bold" dir="ltr">file://</span> فقد يمنع بعض متصفحات الموبايل من إظهار نافذة التثبيت.
+      </div>
+
+      <button id="directPwaInstallBtn" type="button" class="hidden w-full bg-terracotta hover:bg-[#b55e3e] text-white font-extrabold py-3.5 px-4 rounded-2xl text-sm shadow transition cursor-pointer">
+        تثبيت التطبيق الآن على جهازي
+      </button>
+
+      <!-- Platform Switcher -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs sm:text-sm font-extrabold">
+        <button id="guideAndroidBtn" type="button" class="py-2 rounded-lg bg-white text-navy shadow-2xs cursor-pointer">أندرويد (Chrome)</button>
+        <button id="guideIosBtn" type="button" class="py-2 rounded-lg text-slate-500 cursor-pointer">آيفون (Safari)</button>
+      </div>
+
+      <!-- Android Steps -->
+      <div id="androidStepsBox" class="bg-softbg border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="font-extrabold text-navy">خطوات التثبيت على أندرويد:</div>
+        <p>1. افتح رابط <strong>جرام</strong> في متصفح <strong>Google Chrome</strong>.</p>
+        <p>2. اضغط على زر <strong>«تثبيت التطبيق الآن على جهازي»</strong> إذا ظهر، أو افتح قائمة النقاط الثلاث <strong>(⋮)</strong> أعلى المتصفح.</p>
+        <p>3. اختر <strong>«تثبيت التطبيق» (Install app)</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong> ثم أكّد التثبيت.</p>
+      </div>
+
+      <!-- iOS / Safari Steps -->
+      <div id="iosStepsBox" class="hidden bg-softbg border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="font-extrabold text-navy">خطوات التثبيت على آيفون (iOS):</div>
+        <p>1. افتح رابط <strong>جرام</strong> في متصفح <strong>Safari</strong>.</p>
+        <p>2. اضغط على أيقونة المشاركة <strong>(Share)</strong> في شريط الأدوات.</p>
+        <p>3. مرّر للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.</p>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" data-close-modal="installAppModal" class="px-5 py-2.5 rounded-xl bg-navy text-white font-bold text-sm cursor-pointer">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Product Details + Seller Contact / Chat / Call                -->
+  <!-- ===================================================================== -->
+  <div id="productDetailModal" class="fixed inset-0 z-50 hidden bg-navy/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <span id="detailCategoryBadge" class="bg-gold/20 text-navy text-xs font-extrabold px-3 py-1 rounded-full">التصنيف</span>
+        <button type="button" data-close-modal="productDetailModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[4/3]">
+          <img id="detailImage" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+
+        <div class="space-y-3 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <h3 id="detailTitle" class="text-xl font-black text-navy leading-snug"></h3>
+            <div id="detailPrice" class="text-2xl font-black text-terracotta"></div>
+            <div class="flex flex-wrap gap-2 text-xs font-bold text-slate-600">
+              <span id="detailCity" class="bg-softbg border border-slate-200 px-2.5 py-1 rounded-lg"></span>
+              <span id="detailCondition" class="bg-softbg border border-slate-200 px-2.5 py-1 rounded-lg"></span>
+            </div>
+            <p id="detailDescription" class="text-sm text-slate-700 leading-relaxed pt-1"></p>
+          </div>
+
+          <div class="bg-softbg border border-slate-200 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-bold text-slate-500">بيانات البائع</div>
+            <div id="detailSellerName" class="text-sm font-black text-navy"></div>
+            <div id="detailSellerPhone" class="text-xs font-bold text-slate-600 font-en" dir="ltr"></div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="detailCallBtn" type="button" class="flex-1 bg-navy hover:bg-[#1d3d63] text-white text-xs font-extrabold py-2.5 px-3 rounded-xl transition cursor-pointer">
+                اتصال بالبائع
+              </button>
+              <button id="detailToggleChatBtn" type="button" class="flex-1 bg-gold/25 hover:bg-gold/40 text-navy border border-gold/60 text-xs font-extrabold py-2.5 px-3 rounded-xl transition cursor-pointer">
+                مراسلة البائع
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Seller Chat Box -->
+      <div id="sellerChatBox" class="hidden bg-softbg border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-navy">محادثة مباشرة مع البائع</span>
+          <span class="text-[11px] text-slate-400">رسائل فورية</span>
+        </div>
+        <div id="chatMessagesList" class="max-h-40 overflow-y-auto space-y-2 text-xs"></div>
+        <form id="chatMessageForm" class="flex gap-2">
+          <input id="chatMessageInput" type="text" placeholder="اكتب رسالتك للبائع..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-navy outline-none" required />
+          <button type="submit" class="bg-terracotta hover:bg-[#b55e3e] text-white font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer">إرسال</button>
+        </form>
+      </div>
+
+      <!-- Bottom Modal Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+        <button id="detailFavBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-navy text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          إضافة للمفضلة
+        </button>
+        <button id="detailAddToCartBtn" type="button" class="flex-1 sm:flex-initial bg-terracotta hover:bg-[#b55e3e] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+          إضافة إلى السلة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: Shopping Cart & Checkout                                     -->
+  <!-- ===================================================================== -->
+  <div id="cartModal" class="fixed inset-0 z-50 hidden bg-navy/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg sm:text-xl font-black text-navy">سلة المشتريات</h3>
+        <button type="button" data-close-modal="cartModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="cartItemsContainer" class="space-y-3"></div>
+
+      <div id="emptyCartBox" class="hidden py-8 text-center space-y-2">
+        <div class="text-3xl">🛒</div>
+        <p class="text-sm font-bold text-slate-600">السلة فارغة حالياً</p>
+        <p class="text-xs text-slate-400">أضف منتجات من السوق لإتمام طلبك.</p>
+      </div>
+
+      <div id="cartSummarySection" class="hidden border-t border-slate-200 pt-4 space-y-4">
+        <div class="flex items-center justify-between text-base font-black text-navy">
+          <span>الإجمالي الكلي:</span>
+          <span id="cartTotalPrice" class="text-terracotta text-lg">0 ج.م</span>
+        </div>
+
+        <form id="checkoutForm" class="bg-softbg border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="text-xs font-black text-navy">بيانات إتمام الطلب</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="checkoutName" type="text" placeholder="الاسم الكامل" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-navy outline-none" required />
+            <input id="checkoutPhone" type="tel" placeholder="رقم الموبايل (مثال: 01012345678)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-navy outline-none" required />
+          </div>
+          <input id="checkoutAddress" type="text" placeholder="المحافظة والعنوان بالتفصيل" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-navy outline-none" required />
+          <button type="submit" class="w-full bg-terracotta hover:bg-[#b55e3e] text-white font-extrabold py-3 rounded-xl text-sm shadow transition cursor-pointer">
+            تأكيد وإتمام الطلب
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: Post / Edit Listing                                          -->
+  <!-- ===================================================================== -->
+  <div id="sellModal" class="fixed inset-0 z-50 hidden bg-navy/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="sellModalTitle" class="text-lg sm:text-xl font-black text-navy">إضافة إعلان جديد</h3>
+        <button type="button" data-close-modal="sellModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="listingForm" class="space-y-3.5">
+        <input type="hidden" id="editListingId" />
+
+        <div>
+          <label class="block text-xs font-extrabold text-navy mb-1">عنوان الإعلان</label>
+          <input id="listingTitle" type="text" placeholder="مثال: آيفون 13 حالة ممتازة أو طقم سفرة خشب زان" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy outline-none" required />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-navy mb-1">السعر (بالجنيه المصري)</label>
+            <input id="listingPrice" type="number" min="1" step="any" placeholder="مثال: 18500" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-navy outline-none" required />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-navy mb-1">التصنيف</label>
+            <select id="listingCategory" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-navy outline-none cursor-pointer">
+              <option value="إلكترونيات وموبايلات">إلكترونيات وموبايلات</option>
+              <option value="أثاث ومنزل">أثاث ومنزل</option>
+              <option value="ذهب ومجوهرات">ذهب ومجوهرات</option>
+              <option value="أزياء وموضة">أزياء وموضة</option>
+              <option value="مستلزمات يومية">مستلزمات يومية</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-navy mb-1">المحافظة / المدينة</label>
+            <select id="listingCity" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-navy outline-none cursor-pointer">
+              <option value="القاهرة">القاهرة</option>
+              <option value="الجيزة">الجيزة</option>
+              <option value="الإسكندرية">الإسكندرية</option>
+              <option value="الإسماعيلية">الإسماعيلية</option>
+              <option value="الدقهلية">الدقهلية</option>
+              <option value="الشرقية">الشرقية</option>
+              <option value="الغربية">الغربية</option>
+              <option value="بورسعيد">بورسعيد</option>
+              <option value="السويس">السويس</option>
+              <option value="أسوان">أسوان</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-navy mb-1">حالة المنتج</label>
+            <select id="listingCondition" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-navy outline-none cursor-pointer">
+              <option value="جديد">جديد</option>
+              <option value="مستعمل - كالجديد">مستعمل - كالجديد</option>
+              <option value="مستعمل - بحالة جيدة">مستعمل - بحالة جيدة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-navy mb-1">اسم البائع</label>
+            <input id="listingSellerName" type="text" placeholder="مثال: محمود حسن" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy outline-none" required />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-navy mb-1">رقم الهاتف للتواصل</label>
+            <input id="listingSellerPhone" type="tel" placeholder="01000000000" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy outline-none" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-navy mb-1">رابط صورة المنتج (اختياري)</label>
+          <input id="listingImage" type="url" placeholder="https://..." class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-navy mb-1">وصف المنتج</label>
+          <textarea id="listingDescription" rows="3" placeholder="اكتب تفاصيل المنتج والمواصفات وأي ملحقات..." class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy outline-none" required></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" data-close-modal="sellModal" class="px-4 py-2.5 rounded-xl bg-slate-100 text-navy font-bold text-sm cursor-pointer">إلغاء</button>
+          <button id="submitListingBtn" type="submit" class="px-6 py-2.5 rounded-xl bg-terracotta hover:bg-[#b55e3e] text-white font-extrabold text-sm shadow transition cursor-pointer">
+            نشر الإعلان
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: Sign In / Sign Up Modal                                      -->
+  <!-- ===================================================================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-navy/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-navy">تسجيل الدخول إلى جرام</h3>
+          <p class="text-xs text-slate-500">احفظ إعلاناتك وطلباتك ومفضلتك</p>
+        </div>
+        <button type="button" data-close-modal="authModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-navy mb-1">الاسم</label>
+          <input id="authNameInput" type="text" placeholder="اسمك الكامل" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy outline-none" required />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-navy mb-1">البريد الإلكتروني</label>
+          <input id="authEmailInput" type="email" placeholder="name@example.com" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy outline-none" required />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-navy mb-1">رقم الموبايل (اختياري)</label>
+          <input id="authPhoneInput" type="tel" placeholder="01xxxxxxxxx" class="w-full bg-softbg border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-navy hover:bg-[#1d3d63] text-white font-extrabold py-3 rounded-xl text-sm shadow transition cursor-pointer">
+          متابعة وتسجيل الدخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // App Configuration & State
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gram-market-eg';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let deferredInstallPrompt = null;
+
+    // Realistic Egyptian Sample Listings in EGP
+    const SEED_LISTINGS = [
+      {
+        id: 'seed-1',
+        title: 'سبيكة ذهب عيار 24 وزن 5 جرام مغلفة',
+        price: 21500,
+        category: 'ذهب ومجوهرات',
+        city: 'القاهرة',
+        condition: 'جديد',
+        sellerName: 'مجوهرات النيل',
+        sellerPhone: '01011223344',
+        image: 'https://placehold.co/600x450/142B47/D4A359?text=5g+Gold+Bar+24K',
+        description: 'سبيكة ذهب عيار 24 وزن 5 جرام بختم رسمي وغلاف أصلي، مناسبة للادخار والاستثمار في القاهرة.',
+        createdAt: 1734000001000,
+        isSeed: true,
+      },
+      {
+        id: 'seed-2',
+        title: 'هاتف سامسونج جالاكسي S23 FE 256 جيجا',
+        price: 22900,
+        category: 'إلكترونيات وموبايلات',
+        city: 'الإسكندرية',
+        condition: 'مستعمل - كالجديد',
+        sellerName: 'كريم عبد الله',
+        sellerPhone: '01223344556',
+        image: 'https://placehold.co/600x450/142B47/FFFFFF?text=Galaxy+S23+FE',
+        description: 'موبايل بحالة ممتازة جداً بدون أي خدوش مع الكرتونة والشاحن الأصلي، معاينة واستلام بالإسكندرية.',
+        createdAt: 1734000002000,
+        isSeed: true,
+      },
+      {
+        id: 'seed-3',
+        title: 'ركنة مودرن حرف L قماش قطيفة متين',
+        price: 14800,
+        category: 'أثاث ومنزل',
+        city: 'الجيزة',
+        condition: 'جديد',
+        sellerName: 'معرض الدلتا للأثاث',
+        sellerPhone: '01155667788',
+        image: 'https://placehold.co/600x450/142B47/D4A359?text=Modern+L+Sofa',
+        description: 'ركنة عصرية مريحة بخشب متين وإسفنج عالي الكثافة، متاحة للتسليم الفوري في الجيزة والشيخ زايد.',
+        createdAt: 1734000003000,
+        isSeed: true,
+      },
+      {
+        id: 'seed-4',
+        title: 'عسل نحل جبلي طبيعي عبوة 1 كجم',
+        price: 420,
+        category: 'مستلزمات يومية',
+        city: 'الإسماعيلية',
+        condition: 'جديد',
+        sellerName: 'مناحل القناة',
+        sellerPhone: '01099887766',
+        image: 'https://placehold.co/600x450/C86D4B/FFFFFF?text=Natural+Honey+1KG',
+        description: 'عسل طبيعي صافي عبوة 1 كيلو جرام معبأ بعناية، توصيل متاح داخل الإسماعيلية والمحافظات القريبة.',
+        createdAt: 1734000004000,
+        isSeed: true,
+      },
+      {
+        id: 'seed-5',
+        title: 'جاكيت جلد طبيعي شتوي رجالي',
+        price: 2350,
+        category: 'أزياء وموضة',
+        city: 'الدقهلية',
+        condition: 'مستعمل - بحالة جيدة',
+        sellerName: 'يوسف منصور',
+        sellerPhone: '01044556677',
+        image: 'https://placehold.co/600x450/142B47/C86D4B?text=Leather+Jacket',
+        description: 'جاكيت جلد أنيق مقاس L بحالة جيدة جداً وبطانة دافئة لفصل الشتاء.',
+        createdAt: 1734000005000,
+        isSeed: true,
+      },
+      {
+        id: 'seed-6',
+        title: 'ماكينة قهوة إسبريسو منزلية استانلس',
+        price: 5400,
+        category: 'أثاث ومنزل',
+        city: 'القاهرة',
+        condition: 'جديد',
+        sellerName: 'بيت القهوة',
+        sellerPhone: '01550011223',
+        image: 'https://placehold.co/600x450/142B47/D4A359?text=Espresso+Machine',
+        description: 'ماكينة تحضير الإسبريسو والكابتشينو بضغط مناسب مع مبخر حليب، ضمان تشغيل عند الاستلام.',
+        createdAt: 1734000006000,
+        isSeed: true,
+      }
+    ];
+
+    // In-memory & reactive state
+    let publicListings = [];
+    let userProfile = null; // { name, email, phone, favorites: [], cart: [], orders: [] }
+    let activeView = 'marketplace';
+    let filters = {
+      search: '',
+      category: 'ALL',
+      city: 'ALL',
+      sort: 'newest',
+    };
+    let activeDetailListingId = null;
+    let chatMessagesByListing = {};
+
+    // Helpers
+    function formatEGP(amount) {
+      const num = Number(amount) || 0;
+      return `${num.toLocaleString('ar-EG')} ج.م`;
+    }
+
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const msgEl = document.getElementById('toastMessage');
+
+      msgEl.textContent = message;
+      inner.className =
+        'px-4 py-3 rounded-2xl shadow-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold ' +
+        (type === 'error'
+          ? 'bg-red-900 text-white border-red-400/50'
+          : 'bg-navy text-white border-gold/50');
+
+      banner.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3400);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function getAllListings() {
+      const firestoreIds = new Set(publicListings.map((item) => item.id));
+      const combined = [...publicListings];
+      for (const seed of SEED_LISTINGS) {
+        if (!firestoreIds.has(seed.id)) {
+          combined.push(seed);
+        }
+      }
+      return combined;
+    }
+
+    function getFavorites() {
+      return Array.isArray(userProfile?.favorites) ? userProfile.favorites : [];
+    }
+
+    function getCart() {
+      return Array.isArray(userProfile?.cart) ? userProfile.cart : [];
+    }
+
+    function getOrders() {
+      return Array.isArray(userProfile?.orders) ? userProfile.orders : [];
+    }
+
+    function getEffectiveUserId() {
+      return currentUser?.uid || null;
+    }
+
+    // =====================================================================
+    // PWA Setup: Dynamic Manifest + SVG Icon + Service Worker
+    // =====================================================================
+    function getAppIconDataUrl() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#142B47"/><path d="M176 176v-40c0-44.2 35.8-80 80-80s80 35.8 80 80v40" fill="none" stroke="#D4A359" stroke-width="26" stroke-linecap="round"/><path d="M116 176h256l-28 244c-2.5 20-19.5 36-39.8 36H147.8c-20.3 0-37.3-16-39.8-36l-8-244z" fill="#FFFFFF" stroke="#D4A359" stroke-width="22" stroke-linejoin="round"/><circle cx="182" cy="222" r="18" fill="#D4A359"/><circle cx="298" cy="222" r="18" fill="#D4A359"/><path d="M372 176h56M428 176l-40 92M428 176l40 92" stroke="#D4A359" stroke-width="18" stroke-linecap="round"/><path d="M376 268h104c-4.5 29-27.5 48-52 48s-47.5-19-52-48z" fill="#C86D4B" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function setupPWA() {
+      try {
+        const iconUrl = getAppIconDataUrl();
+        const appleLink = document.getElementById('appleTouchIconLink');
+        if (appleLink) appleLink.href = iconUrl;
+
+        const manifestObj = {
+          name: 'جرام | Gram Market',
+          short_name: 'جرام',
+          description: 'سوق البيع والشراء في مصر - جرام ماركت بليس',
+          start_url: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#F8F9FA',
+          theme_color: '#142B47',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+          const swCode = `
+            const CACHE_NAME = 'gram-market-pwa-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+              );
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) =>
+                  Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                )
+              );
+              self.clients.claim();
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch((err) => {
+            console.warn('Service Worker skipped:', err);
+          });
+        }
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          document.getElementById('pwaStatusBanner').textContent =
+            'تطبيق جرام مثبّت ويعمل الآن في وضع التطبيق المستقل على هاتفك.';
+        }
+      } catch (err) {
+        console.error('PWA setup error:', err);
+      }
+    }
+
+    function openInstallModal() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const directBtn = document.getElementById('directPwaInstallBtn');
+      const statusBanner = document.getElementById('pwaStatusBanner');
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (isStandalone) {
+        statusBanner.textContent = 'أنت تستخدم تطبيق جرام المثبّت بالفعل على الشاشة الرئيسية.';
+        directBtn.classList.add('hidden');
+      } else if (deferredInstallPrompt) {
+        statusBanner.textContent = 'متصفحك يدعم التثبيت المباشر الآن! اضغط على الزر بالأسفل لإضافة جرام لهاتفك.';
+        directBtn.classList.remove('hidden');
+      } else {
+        directBtn.classList.add('hidden');
+        statusBanner.textContent =
+          'اتبع الخطوات أدناه لإضافة «جرام» إلى الشاشة الرئيسية لهاتفك والوصول إليه بضغطة واحدة.';
+      }
+
+      if (isIos) {
+        document.getElementById('guideIosBtn').click();
+      } else {
+        document.getElementById('guideAndroidBtn').click();
+      }
+      openModal('installAppModal');
+    }
+
+    // =====================================================================
+    // Firebase Initialization & Persistence
+    // =====================================================================
+    async function saveUserProfileToFirestore(nextProfile) {
+      userProfile = nextProfile;
+      updateBadges();
+      renderAllViews();
+
+      const uid = getEffectiveUserId();
+      if (!db || !uid) return;
+
+      try {
+        const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'data');
+        await setDoc(profileRef, nextProfile, { merge: true });
+      } catch (err) {
+        console.error('Error saving profile:', err);
+      }
+    }
+
+    async function loadOrInitUserProfile(uid) {
+      if (!db || !uid) return;
+      try {
+        const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'data');
+        const snap = await getDoc(profileRef);
+        if (snap.exists()) {
+          userProfile = {
+            name: snap.data().name || 'مستخدم جرام',
+            email: snap.data().email || '',
+            phone: snap.data().phone || '',
+            signedIn: Boolean(snap.data().signedIn),
+            favorites: Array.isArray(snap.data().favorites) ? snap.data().favorites : [],
+            cart: Array.isArray(snap.data().cart) ? snap.data().cart : [],
+            orders: Array.isArray(snap.data().orders) ? snap.data().orders : [],
+          };
+        } else {
+          userProfile = {
+            name: 'مستخدم جرام',
+            email: '',
+            phone: '',
+            signedIn: false,
+            favorites: [],
+            cart: [],
+            orders: [],
+          };
+          await setDoc(profileRef, userProfile);
+        }
+        updateAuthUI();
+        updateBadges();
+        renderAllViews();
+      } catch (err) {
+        console.error('Error loading profile:', err);
+      }
+    }
+
+    function subscribePublicListings() {
+      if (!db) {
+        renderAllViews();
+        return;
+      }
+      try {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'listings');
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const items = [];
+            snapshot.forEach((docSnap) => {
+              items.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            publicListings = items;
+            renderAllViews();
+          },
+          (err) => {
+            console.error('Listings snapshot error:', err);
+            renderAllViews();
+          }
+        );
+      } catch (err) {
+        console.error('Subscribe listings error:', err);
+        renderAllViews();
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          userProfile = {
+            name: 'زائر',
+            email: '',
+            phone: '',
+            signedIn: false,
+            favorites: [],
+            cart: [],
+            orders: [],
+          };
+          updateAuthUI();
+          updateBadges();
+          renderAllViews();
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          currentUser = user;
+          if (user) {
+            await loadOrInitUserProfile(user.uid);
+            subscribePublicListings();
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        userProfile = userProfile || {
+          name: 'زائر',
+          email: '',
+          phone: '',
+          signedIn: false,
+          favorites: [],
+          cart: [],
+          orders: [],
+        };
+        updateAuthUI();
+        updateBadges();
+        renderAllViews();
+      }
+    }
+
+    // =====================================================================
+    // Rendering & UI Updates
+    // =====================================================================
+    function updateAuthUI() {
+      const signedIn = Boolean(userProfile?.signedIn);
+      const label = signedIn ? (userProfile.name || 'حسابي') : 'دخول';
+      document.getElementById('headerAuthLabel').textContent = label;
+      document.getElementById('accountAuthActionBtn').textContent = signedIn ? 'تسجيل الخروج' : 'تسجيل الدخول';
+      document.getElementById('accountDisplayName').textContent = signedIn ? (userProfile.name || 'مستخدم جرام') : 'زائر';
+      document.getElementById('accountUserSub').textContent = signedIn
+        ? `${userProfile.email || ''}${userProfile.phone ? ' • ' + userProfile.phone : ''}`
+        : 'قم بتسجيل الدخول لإدارة إعلاناتك ومتابعة طلباتك ومزامنتها.';
+      document.getElementById('accountUserIdText').textContent = currentUser?.uid ? `UID: ${currentUser.uid}` : '';
+    }
+
+    function updateBadges() {
+      const favCount = getFavorites().length;
+      const cartCount = getCart().reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+
+      document.getElementById('desktopFavBadge').textContent = favCount;
+      document.getElementById('mobileFavBadge').textContent = favCount;
+      document.getElementById('cartCountBadge').textContent = cartCount;
+    }
+
+    function switchView(viewName) {
+      activeView = viewName;
+      document.getElementById('marketplaceView').classList.toggle('hidden', viewName !== 'marketplace');
+      document.getElementById('favoritesView').classList.toggle('hidden', viewName !== 'favorites');
+      document.getElementById('accountView').classList.toggle('hidden', viewName !== 'account');
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-nav-view') === viewName;
+        btn.classList.toggle('bg-white', isCurrent && window.innerWidth >= 768);
+        btn.classList.toggle('text-navy', isCurrent);
+        btn.classList.toggle('shadow-2xs', isCurrent && window.innerWidth >= 768);
+        btn.classList.toggle('bg-navy/10', isCurrent && window.innerWidth < 768);
+        btn.classList.toggle('text-slate-600', !isCurrent);
+      });
+
+      renderAllViews();
+    }
+
+    function getFilteredListings() {
+      const q = filters.search.trim().toLowerCase();
+      let list = getAllListings().filter((item) => {
+        const matchesCat = filters.category === 'ALL' || item.category === filters.category;
+        const matchesCity = filters.city === 'ALL' || item.city === filters.city;
+        const matchesQuery =
+          !q ||
+          (item.title || '').toLowerCase().includes(q) ||
+          (item.description || '').toLowerCase().includes(q) ||
+          (item.city || '').toLowerCase().includes(q) ||
+          (item.category || '').toLowerCase().includes(q);
+        return matchesCat && matchesCity && matchesQuery;
+      });
+
+      if (filters.sort === 'priceAsc') {
+        list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+      } else if (filters.sort === 'priceDesc') {
+        list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      } else {
+        list.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      }
+
+      return list;
+    }
+
+    function createListingCard(item) {
+      const favIds = getFavorites();
+      const isFav = favIds.includes(item.id);
+      const safeImg =
+        item.image && item.image.trim()
+          ? item.image.trim()
+          : `https://placehold.co/600x450/142B47/D4A359?text=${encodeURIComponent(item.category || 'Gram')}`;
+
+      const card = document.createElement('article');
+      card.className =
+        'bg-white rounded-3xl border border-slate-200/90 hover:border-gold shadow-2xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group';
+
+      card.innerHTML = `
+        <div>
+          <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden cursor-pointer" data-open-detail="${item.id}">
+            <img
+              src="${safeImg}"
+              alt="${item.title}"
+              onerror="this.src='https://placehold.co/600x450/142B47/D4A359?text=GRAM+MARKET'"
+              class="w-full h-full object-cover group-hover:scale-103 transition duration-300"
+            />
+            <span class="absolute top-3 right-3 bg-navy/85 backdrop-blur-xs text-white text-[11px] font-extrabold px-2.5 py-1 rounded-xl">
+              ${item.city || 'مصر'}
+            </span>
+            <button
+              type="button"
+              data-toggle-fav="${item.id}"
+              aria-label="المفضلة"
+              class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow flex items-center justify-center text-base transition cursor-pointer ${isFav ? 'text-terracotta' : 'text-slate-400'}"
+            >
+              ${isFav ? '♥' : '♡'}
+            </button>
+          </div>
+
+          <div class="p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
+              <span class="bg-softbg border border-slate-200 px-2 py-0.5 rounded-lg">${item.category || 'عام'}</span>
+              <span>${item.condition || 'جديد'}</span>
+            </div>
+
+            <h3
+              data-open-detail="${item.id}"
+              class="font-black text-navy text-sm sm:text-base leading-snug line-clamp-2 cursor-pointer hover:text-terracotta transition"
+            >
+              ${item.title}
+            </h3>
+
+            <div class="text-lg font-black text-terracotta pt-0.5">
+              ${formatEGP(item.price)}
+            </div>
+          </div>
+        </div>
+
+        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center gap-2">
+          <button
+            type="button"
+            data-open-detail="${item.id}"
+            class="flex-1 bg-softbg hover:bg-slate-200/70 text-navy font-extrabold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer"
+          >
+            التفاصيل
+          </button>
+          <button
+            type="button"
+            data-add-cart="${item.id}"
+            class="flex-1 bg-navy hover:bg-[#1d3d63] text-white font-extrabold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer"
+          >
+            + للسلة
+          </button>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderMarketplace() {
+      const grid = document.getElementById('listingsGrid');
+      const emptyBox = document.getElementById('emptyListingsBox');
+      const countSpan = document.getElementById('resultsCountSpan');
+
+      const filtered = getFilteredListings();
+      countSpan.textContent = filtered.length;
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove('hidden');
+      } else {
+        emptyBox.classList.add('hidden');
+        filtered.forEach((item) => grid.appendChild(createListingCard(item)));
+      }
+    }
+
+    function renderFavorites() {
+      const grid = document.getElementById('favoritesGrid');
+      const emptyBox = document.getElementById('emptyFavoritesBox');
+      const favIds = getFavorites();
+      const favItems = getAllListings().filter((item) => favIds.includes(item.id));
+
+      grid.innerHTML = '';
+      if (favItems.length === 0) {
+        emptyBox.classList.remove('hidden');
+      } else {
+        emptyBox.classList.add('hidden');
+        favItems.forEach((item) => grid.appendChild(createListingCard(item)));
+      }
+    }
+
+    function renderAccount() {
+      const uid = getEffectiveUserId();
+      const myAds = publicListings.filter((item) => uid && item.ownerId === uid);
+      const orders = getOrders();
+
+      document.getElementById('myAdsCount').textContent = myAds.length;
+      document.getElementById('myOrdersCount').textContent = orders.length;
+
+      const myAdsGrid = document.getElementById('myAdsGrid');
+      const emptyMyAdsBox = document.getElementById('emptyMyAdsBox');
+      myAdsGrid.innerHTML = '';
+
+      if (myAds.length === 0) {
+        emptyMyAdsBox.classList.remove('hidden');
+      } else {
+        emptyMyAdsBox.classList.add('hidden');
+        myAds.forEach((item) => {
+          const box = document.createElement('div');
+          box.className = 'bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3';
+          box.innerHTML = `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                <span>${item.category}</span>
+                <span>${item.city}</span>
+              </div>
+              <h4 class="font-black text-navy text-sm">${item.title}</h4>
+              <div class="text-terracotta font-black text-sm">${formatEGP(item.price)}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+              <button type="button" data-edit-listing="${item.id}" class="flex-1 bg-softbg hover:bg-slate-200 text-navy text-xs font-extrabold py-2 rounded-xl cursor-pointer">
+                تعديل
+              </button>
+              <button type="button" data-delete-listing="${item.id}" class="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-extrabold py-2 rounded-xl cursor-pointer">
+                حذف
+              </button>
+            </div>
+          `;
+          myAdsGrid.appendChild(box);
+        });
+      }
+
+      const ordersList = document.getElementById('myOrdersList');
+      const emptyOrdersBox = document.getElementById('emptyMyOrdersBox');
+      ordersList.innerHTML = '';
+
+      if (orders.length === 0) {
+        emptyOrdersBox.classList.remove('hidden');
+      } else {
+        emptyOrdersBox.classList.add('hidden');
+        [...orders].reverse().forEach((ord) => {
+          const row = document.createElement('div');
+          row.className = 'bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm';
+          row.innerHTML = `
+            <div class="space-y-1">
+              <div class="font-black text-navy">طلب #${ord.id} — <span class="text-terracotta">${formatEGP(ord.total)}</span></div>
+              <div class="text-slate-600">الاسم: ${ord.customerName} • العنوان: ${ord.address}</div>
+            </div>
+            <span class="self-start sm:self-center bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold px-3 py-1 rounded-full">
+              ${ord.status || 'تم تأكيد الطلب'}
+            </span>
+          `;
+          ordersList.appendChild(row);
+        });
+      }
+    }
+
+    function renderAllViews() {
+      renderMarketplace();
+      renderFavorites();
+      renderAccount();
+    }
+
+    // =====================================================================
+    // Cart, Favorites, Orders & Listings Actions
+    // =====================================================================
+    async function toggleFavorite(listingId) {
+      const currentFavs = [...getFavorites()];
+      const idx = currentFavs.indexOf(listingId);
+      if (idx >= 0) {
+        currentFavs.splice(idx, 1);
+        showToast('تمت الإزالة من المفضلة');
+      } else {
+        currentFavs.push(listingId);
+        showToast('تمت الإضافة إلى المفضلة');
+      }
+
+      const nextProfile = {
+        ...(userProfile || { name: 'زائر', email: '', phone: '', signedIn: false, cart: [], orders: [] }),
+        favorites: currentFavs,
+      };
+      await saveUserProfileToFirestore(nextProfile);
+      if (activeDetailListingId === listingId) {
+        syncDetailFavButton(listingId);
+      }
+    }
+
+    async function addToCart(listingId) {
+      const item = getAllListings().find((x) => x.id === listingId);
+      if (!item) return;
+
+      const nextCart = [...getCart()];
+      const existing = nextCart.find((c) => c.id === listingId);
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 1) + 1;
+      } else {
+        nextCart.push({
+          id: item.id,
+          title: item.title,
+          price: Number(item.price) || 0,
+          image: item.image || '',
+          city: item.city || '',
+          qty: 1,
+        });
+      }
+
+      const nextProfile = {
+        ...(userProfile || { name: 'زائر', email: '', phone: '', signedIn: false, favorites: [], orders: [] }),
+        cart: nextCart,
+      };
+      await saveUserProfileToFirestore(nextProfile);
+      showToast('تمت إضافة المنتج إلى السلة');
+    }
+
+    async function updateCartQty(listingId, delta) {
+      const nextCart = getCart()
+        .map((c) => (c.id === listingId ? { ...c, qty: (Number(c.qty) || 1) + delta } : c))
+        .filter((c) => c.qty > 0);
+
+      await saveUserProfileToFirestore({
+        ...(userProfile || { name: 'زائر', email: '', phone: '', signedIn: false, favorites: [], orders: [] }),
+        cart: nextCart,
+      });
+      renderCartModal();
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById('cartItemsContainer');
+      const emptyBox = document.getElementById('emptyCartBox');
+      const summaryBox = document.getElementById('cartSummarySection');
+      const totalEl = document.getElementById('cartTotalPrice');
+      const cart = getCart();
+
+      container.innerHTML = '';
+      if (cart.length === 0) {
+        emptyBox.classList.remove('hidden');
+        summaryBox.classList.add('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      summaryBox.classList.remove('hidden');
+
+      let total = 0;
+      cart.forEach((item) => {
+        const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 1);
+        total += lineTotal;
+
+        const row = document.createElement('div');
+        row.className = 'bg-softbg border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-extrabold text-navy text-xs sm:text-sm truncate">${item.title}</div>
+            <div class="text-xs font-bold text-terracotta">${formatEGP(item.price)} × ${item.qty} = ${formatEGP(lineTotal)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-cart-dec="${item.id}" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-black text-navy cursor-pointer">-</button>
+            <span class="w-6 text-center text-xs font-black">${item.qty}</span>
+            <button type="button" data-cart-inc="${item.id}" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-black text-navy cursor-pointer">+</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      totalEl.textContent = formatEGP(total);
+
+      if (userProfile?.name && !document.getElementById('checkoutName').value) {
+        document.getElementById('checkoutName').value = userProfile.name;
+      }
+      if (userProfile?.phone && !document.getElementById('checkoutPhone').value) {
+        document.getElementById('checkoutPhone').value = userProfile.phone;
+      }
+    }
+
+    function syncDetailFavButton(listingId) {
+      const isFav = getFavorites().includes(listingId);
+      const btn = document.getElementById('detailFavBtn');
+      btn.textContent = isFav ? '♥ محفوظ في المفضلة' : '♡ إضافة للمفضلة';
+      btn.classList.toggle('text-terracotta', isFav);
+      btn.classList.toggle('border-terracotta/40', isFav);
+    }
+
+    function renderChatMessages(listingId) {
+      const listEl = document.getElementById('chatMessagesList');
+      const msgs = chatMessagesByListing[listingId] || [
+        { sender: 'البائع', text: 'أهلاً بك! المنتج متاح ويمكنك الاستفسار عن أي تفاصيل.' }
+      ];
+      listEl.innerHTML = msgs
+        .map(
+          (m) => `
+          <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
+            <span class="font-extrabold text-navy">${m.sender}:</span>
+            <span class="text-slate-700">${m.text}</span>
+          </div>
+        `
+        )
+        .join('');
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function openProductDetail(listingId) {
+      const item = getAllListings().find((x) => x.id === listingId);
+      if (!item) return;
+
+      activeDetailListingId = listingId;
+      document.getElementById('detailCategoryBadge').textContent = item.category || 'عام';
+      document.getElementById('detailImage').src =
+        item.image && item.image.trim()
+          ? item.image.trim()
+          : 'https://placehold.co/600x450/142B47/D4A359?text=GRAM+MARKET';
+      document.getElementById('detailTitle').textContent = item.title;
+      document.getElementById('detailPrice').textContent = formatEGP(item.price);
+      document.getElementById('detailCity').textContent = `المحافظة: ${item.city || 'مصر'}`;
+      document.getElementById('detailCondition').textContent = `الحالة: ${item.condition || 'جديد'}`;
+      document.getElementById('detailDescription').textContent = item.description || '';
+      document.getElementById('detailSellerName').textContent = `البائع: ${item.sellerName || 'معلن على جرام'}`;
+      document.getElementById('detailSellerPhone').textContent = item.sellerPhone ? `هاتف: ${item.sellerPhone}` : '';
+
+      document.getElementById('sellerChatBox').classList.add('hidden');
+      renderChatMessages(listingId);
+      syncDetailFavButton(listingId);
+      openModal('productDetailModal');
+    }
+
+    function openSellModal(existingListing = null) {
+      const form = document.getElementById('listingForm');
+      form.reset();
+
+      if (existingListing) {
+        document.getElementById('sellModalTitle').textContent = 'تعديل الإعلان';
+        document.getElementById('submitListingBtn').textContent = 'حفظ التعديلات';
+        document.getElementById('editListingId').value = existingListing.id;
+        document.getElementById('listingTitle').value = existingListing.title || '';
+        document.getElementById('listingPrice').value = existingListing.price || '';
+        document.getElementById('listingCategory').value = existingListing.category || 'إلكترونيات وموبايلات';
+        document.getElementById('listingCity').value = existingListing.city || 'القاهرة';
+        document.getElementById('listingCondition').value = existingListing.condition || 'جديد';
+        document.getElementById('listingSellerName').value = existingListing.sellerName || userProfile?.name || '';
+        document.getElementById('listingSellerPhone').value = existingListing.sellerPhone || userProfile?.phone || '';
+        document.getElementById('listingImage').value = existingListing.image || '';
+        document.getElementById('listingDescription').value = existingListing.description || '';
+      } else {
+        document.getElementById('sellModalTitle').textContent = 'إضافة إعلان جديد';
+        document.getElementById('submitListingBtn').textContent = 'نشر الإعلان';
+        document.getElementById('editListingId').value = '';
+        if (userProfile?.signedIn) {
+          document.getElementById('listingSellerName').value = userProfile.name || '';
+          document.getElementById('listingSellerPhone').value = userProfile.phone || '';
+        }
+      }
+
+      openModal('sellModal');
+    }
+
+    async function handleSaveListing(e) {
+      e.preventDefault();
+
+      const editId = document.getElementById('editListingId').value.trim();
+      const payload = {
+        title: document.getElementById('listingTitle').value.trim(),
+        price: Number(document.getElementById('listingPrice').value) || 0,
+        category: document.getElementById('listingCategory').value,
+        city: document.getElementById('listingCity').value,
+        condition: document.getElementById('listingCondition').value,
+        sellerName: document.getElementById('listingSellerName').value.trim(),
+        sellerPhone: document.getElementById('listingSellerPhone').value.trim(),
+        image: document.getElementById('listingImage').value.trim(),
+        description: document.getElementById('listingDescription').value.trim(),
+      };
+
+      if (!payload.title || payload.price <= 0) {
+        showToast('يرجى إدخال عنوان صحيح وسعر أكبر من صفر', 'error');
+        return;
+      }
+
+      const uid = getEffectiveUserId() || 'local-user';
+
+      if (db && currentUser) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'listings');
+          if (editId) {
+            await updateDoc(doc(colRef, editId), {
+              ...payload,
+              updatedAt: Date.now(),
+            });
+            showToast('تم تحديث الإعلان بنجاح');
+          } else {
+            await addDoc(colRef, {
+              ...payload,
+              ownerId: uid,
+              createdAt: Date.now(),
+            });
+            showToast('تم نشر إعلانك على جرام بنجاح');
+          }
+          closeModal('sellModal');
+          return;
+        } catch (err) {
+          console.error('Save listing error:', err);
+          showToast('تعذر الحفظ في قاعدة البيانات، تم الحفظ مؤقتاً', 'error');
+        }
+      }
+
+      // Local fallback when running standalone without external Firebase config
+      if (editId) {
+        publicListings = publicListings.map((item) =>
+          item.id === editId ? { ...item, ...payload, updatedAt: Date.now() } : item
+        );
+        showToast('تم تحديث الإعلان بنجاح');
+      } else {
+        publicListings.unshift({
+          id: `local-${Date.now()}`,
+          ...payload,
+          ownerId: uid,
+          createdAt: Date.now(),
+        });
+        showToast('تم نشر إعلانك على جرام بنجاح');
+      }
+      renderAllViews();
+      closeModal('sellModal');
+    }
+
+    async function handleDeleteListing(listingId) {
+      if (db && currentUser) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'listings', listingId));
+          showToast('تم حذف الإعلان');
+          return;
+        } catch (err) {
+          console.error('Delete listing error:', err);
+        }
+      }
+      publicListings = publicListings.filter((item) => item.id !== listingId);
+      renderAllViews();
+      showToast('تم حذف الإعلان');
+    }
+
+    // =====================================================================
+    // Event Listeners
+    // =====================================================================
+    function bindEvents() {
+      // Toast close
+      document.getElementById('toastCloseBtn').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+
+      // Close modal buttons
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      // Navigation tabs
+      document.querySelectorAll('[data-nav-view]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav-view')));
+      });
+
+      document.getElementById('brandHomeLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        switchView('marketplace');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Sell modal triggers
+      document.getElementById('openSellModalBtn').addEventListener('click', () => openSellModal());
+      document.getElementById('heroSellBtn').addEventListener('click', () => openSellModal());
+      document.getElementById('accountSellBtn').addEventListener('click', () => openSellModal());
+      document.getElementById('listingForm').addEventListener('submit', handleSaveListing);
+
+      // PWA Install triggers
+      document.getElementById('openInstallModalBtn').addEventListener('click', openInstallModal);
+      document.getElementById('heroInstallBtn').addEventListener('click', openInstallModal);
+      document.getElementById('barInstallGuideBtn').addEventListener('click', openInstallModal);
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('directPwaInstallBtn').classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        document.getElementById('directPwaInstallBtn').classList.add('hidden');
+        showToast('تم تثبيت تطبيق جرام على موبايلك بنجاح');
+      });
+
+      document.getElementById('directPwaInstallBtn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('جاري تثبيت تطبيق جرام...');
+        }
+        deferredInstallPrompt = null;
+        document.getElementById('directPwaInstallBtn').classList.add('hidden');
+      });
+
+      document.getElementById('guideAndroidBtn').addEventListener('click', () => {
+        document.getElementById('androidStepsBox').classList.remove('hidden');
+        document.getElementById('iosStepsBox').classList.add('hidden');
+        document.getElementById('guideAndroidBtn').className =
+          'py-2 rounded-lg bg-white text-navy shadow-2xs cursor-pointer';
+        document.getElementById('guideIosBtn').className = 'py-2 rounded-lg text-slate-500 cursor-pointer';
+      });
+
+      document.getElementById('guideIosBtn').addEventListener('click', () => {
+        document.getElementById('iosStepsBox').classList.remove('hidden');
+        document.getElementById('androidStepsBox').classList.add('hidden');
+        document.getElementById('guideIosBtn').className =
+          'py-2 rounded-lg bg-white text-navy shadow-2xs cursor-pointer';
+        document.getElementById('guideAndroidBtn').className = 'py-2 rounded-lg text-slate-500 cursor-pointer';
+      });
+
+      // Search & filters
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        filters.search = e.target.value;
+        renderMarketplace();
+      });
+
+      document.getElementById('cityFilterSelect').addEventListener('change', (e) => {
+        filters.city = e.target.value;
+        renderMarketplace();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        filters.sort = e.target.value;
+        renderMarketplace();
+      });
+
+      document.querySelectorAll('.cat-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          filters.category = pill.getAttribute('data-category');
+          document.querySelectorAll('.cat-pill').forEach((p) => {
+            const active = p.getAttribute('data-category') === filters.category;
+            p.className = active
+              ? 'cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-navy text-white transition cursor-pointer'
+              : 'cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-navy transition cursor-pointer';
+          });
+          renderMarketplace();
+        });
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        filters = { search: '', category: 'ALL', city: 'ALL', sort: 'newest' };
+        document.getElementById('searchInput').value = '';
+        document.getElementById('cityFilterSelect').value = 'ALL';
+        document.getElementById('sortSelect').value = 'newest';
+        document.querySelectorAll('.cat-pill').forEach((p) => {
+          const active = p.getAttribute('data-category') === 'ALL';
+          p.className = active
+            ? 'cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-navy text-white transition cursor-pointer'
+            : 'cat-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-navy transition cursor-pointer';
+        });
+        renderMarketplace();
+      });
+
+      // Delegated clicks on grids (detail, favorite, add to cart, edit, delete)
+      document.addEventListener('click', (e) => {
+        const detailId = e.target.closest('[data-open-detail]')?.getAttribute('data-open-detail');
+        if (detailId) {
+          openProductDetail(detailId);
+          return;
+        }
+
+        const favId = e.target.closest('[data-toggle-fav]')?.getAttribute('data-toggle-fav');
+        if (favId) {
+          e.stopPropagation();
+          toggleFavorite(favId);
+          return;
+        }
+
+        const cartId = e.target.closest('[data-add-cart]')?.getAttribute('data-add-cart');
+        if (cartId) {
+          e.stopPropagation();
+          addToCart(cartId);
+          return;
+        }
+
+        const editId = e.target.closest('[data-edit-listing]')?.getAttribute('data-edit-listing');
+        if (editId) {
+          const found = publicListings.find((x) => x.id === editId);
+          if (found) openSellModal(found);
+          return;
+        }
+
+        const delId = e.target.closest('[data-delete-listing]')?.getAttribute('data-delete-listing');
+        if (delId) {
+          handleDeleteListing(delId);
+          return;
+        }
+
+        const incId = e.target.closest('[data-cart-inc]')?.getAttribute('data-cart-inc');
+        if (incId) {
+          updateCartQty(incId, 1);
+          return;
+        }
+
+        const decId = e.target.closest('[data-cart-dec]')?.getAttribute('data-cart-dec');
+        if (decId) {
+          updateCartQty(decId, -1);
+          return;
+        }
+      });
+
+      // Product Detail modal actions
+      document.getElementById('detailFavBtn').addEventListener('click', () => {
+        if (activeDetailListingId) toggleFavorite(activeDetailListingId);
+      });
+
+      document.getElementById('detailAddToCartBtn').addEventListener('click', () => {
+        if (activeDetailListingId) addToCart(activeDetailListingId);
+      });
+
+      document.getElementById('detailCallBtn').addEventListener('click', () => {
+        const item = getAllListings().find((x) => x.id === activeDetailListingId);
+        if (item?.sellerPhone) {
+          showToast(`رقم التواصل مع البائع (${item.sellerName}): ${item.sellerPhone}`);
+        } else {
+          showToast('رقم الهاتف غير متوفر لهذا الإعلان');
+        }
+      });
+
+      document.getElementById('detailToggleChatBtn').addEventListener('click', () => {
+        document.getElementById('sellerChatBox').classList.toggle('hidden');
+      });
+
+      document.getElementById('chatMessageForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeDetailListingId) return;
+        const input = document.getElementById('chatMessageInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (!chatMessagesByListing[activeDetailListingId]) {
+          chatMessagesByListing[activeDetailListingId] = [
+            { sender: 'البائع', text: 'أهلاً بك! المنتج متاح ويمكنك الاستفسار عن أي تفاصيل.' }
+          ];
+        }
+        chatMessagesByListing[activeDetailListingId].push({
+          sender: userProfile?.signedIn ? userProfile.name : 'أنت',
+          text,
+        });
+        input.value = '';
+        renderChatMessages(activeDetailListingId);
+      });
+
+      // Cart modal & checkout
+      document.getElementById('openCartBtn').addEventListener('click', () => {
+        renderCartModal();
+        openModal('cartModal');
+      });
+
+      document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cart = getCart();
+        if (cart.length === 0) return;
+
+        const total = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
+        const orderObj = {
+          id: Math.floor(100000 + Math.random() * 900000),
+          customerName: document.getElementById('checkoutName').value.trim(),
+          phone: document.getElementById('checkoutPhone').value.trim(),
+          address: document.getElementById('checkoutAddress').value.trim(),
+          items: cart,
+          total,
+          status: 'تم تأكيد الطلب',
+          createdAt: Date.now(),
+        };
+
+        const nextProfile = {
+          ...(userProfile || { name: orderObj.customerName, email: '', phone: orderObj.phone, signedIn: false, favorites: [] }),
+          cart: [],
+          orders: [...getOrders(), orderObj],
+        };
+
+        await saveUserProfileToFirestore(nextProfile);
+        document.getElementById('checkoutForm').reset();
+        closeModal('cartModal');
+        showToast(`تم تسجيل طلبك رقم #${orderObj.id} بنجاح`);
+      });
+
+      // Auth modal & account auth button
+      document.getElementById('headerAuthBtn').addEventListener('click', () => {
+        if (userProfile?.signedIn) {
+          switchView('account');
+        } else {
+          openModal('authModal');
+        }
+      });
+
+      document.getElementById('accountAuthActionBtn').addEventListener('click', async () => {
+        if (userProfile?.signedIn) {
+          await saveUserProfileToFirestore({
+            ...userProfile,
+            signedIn: false,
+          });
+          updateAuthUI();
+          showToast('تم تسجيل الخروج');
+        } else {
+          openModal('authModal');
+        }
+      });
+
+      document.getElementById('authForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('authNameInput').value.trim();
+        const email = document.getElementById('authEmailInput').value.trim();
+        const phone = document.getElementById('authPhoneInput').value.trim();
+
+        await saveUserProfileToFirestore({
+          ...(userProfile || { favorites: [], cart: [], orders: [] }),
+          name,
+          email,
+          phone,
+          signedIn: true,
+        });
+
+        updateAuthUI();
+        closeModal('authModal');
+        showToast(`أهلاً بك يا ${name} في جرام`);
+      });
+    }
+
+    // Boot Application
+    setupPWA();
+    bindEvents();
+    initFirebase();
+  </script>
+</body>
+</html>
